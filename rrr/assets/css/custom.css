@@ -1,0 +1,173 @@
+:root{
+  --brand-green: #1e8f4a;
+  --bg-light: #ffffff;
+  --bg-surface: #f8faf8;
+  --bg-dark: #000000; /* pure black per request */
+  --card-dark: #0b0b0b; /* slightly off-black for surfaces */
+  --text-dark: #0b2a13;
+  --text-light: #e6eef0;
+  --muted-light: #9fb3ad;
+}
+/* Base font and transitions */
+body{
+  font-family: 'Kanit', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg-light);
+  color: var(--text-dark);
+  transition: background-color .18s ease, color .18s ease;
+}
+
+/* Light surface (cards, panels) */
+.card, .table thead th, .navbar, .modal-content{
+  background: var(--bg-surface);
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+/* Dark mode */
+.dark-mode{
+  background: var(--bg-dark) !important;
+  color: #ffffff !important; /* make main text white in dark mode */
+}
+.dark-mode .card{ background: var(--card-dark); border-color: rgba(255,255,255,0.04) }
+.dark-mode .navbar{ background: #000000 }
+.dark-mode .table thead th{ background: #000000; color:#ffffff }
+.dark-mode .list-group-item { background: transparent; border-color: rgba(255,255,255,0.03); }
+.dark-mode .card-header { background: transparent; }
+.dark-mode .table td, .dark-mode .table th { color: #ffffff; }
+.dark-mode a, .dark-mode a.text-decoration-none { color: #ffffff; }
+.dark-mode h1, .dark-mode h2, .dark-mode h3, .dark-mode h4, .dark-mode h5, .dark-mode h6 { color: #ffffff; }
+.dark-mode .list-group-item, .dark-mode .card-header, .dark-mode .card-body, .dark-mode .modal-content { color: #ffffff; }
+.dark-mode .text-muted, .dark-mode .small { color: var(--muted-light) !important; }
+
+/* Override Bootstrap utility classes that force dark text so they become readable in dark mode */
+.dark-mode .text-dark,
+.dark-mode .fw-semibold,
+.dark-mode .text-primary,
+.dark-mode .text-body {
+  color: #ffffff !important;
+}
+
+/* Ensure table rows and headers inherit white text in dark mode */
+.dark-mode table, .dark-mode thead, .dark-mode tbody, .dark-mode th, .dark-mode td {
+  color: #ffffff !important;
+}
+
+/* Fix Bootstrap's .table-light used on the latest-sales table header */
+.dark-mode .table-light,
+.dark-mode thead.table-light,
+.dark-mode thead.table-light th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Ensure table rows have subtle borders on black */
+.dark-mode .table thead th,
+.dark-mode .table tbody td {
+  border-color: rgba(255,255,255,0.04) !important;
+}
+
+/* Specific tweaks for the recent/latest sales table */
+.dark-mode .latest-sales thead {
+  background: transparent !important;
+}
+.dark-mode .latest-sales thead th {
+  color: #ffffff !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255,255,255,0.06) !important;
+}
+.dark-mode .latest-sales tbody td {
+  color: #ffffff !important;
+  border-top: 1px solid rgba(255,255,255,0.03) !important;
+}
+.dark-mode .latest-sales .text-muted { color: var(--muted-light) !important; }
+
+/* Make all major block surfaces pure black in dark mode */
+.dark-mode .card,
+.dark-mode .card-header,
+.dark-mode .card-body,
+.dark-mode .list-group,
+.dark-mode .list-group-item,
+.dark-mode .table,
+.dark-mode .table-responsive,
+.dark-mode .table thead,
+.dark-mode .table tbody,
+.dark-mode .modal-content,
+.dark-mode .navbar,
+.dark-mode .container,
+.dark-mode .card + .card {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.04) !important;
+}
+
+/* Keep form controls readable but match dark surface */
+.dark-mode .form-control {
+  background: #0b0b0b !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Tweak modal dialog background and footer */
+.dark-mode .modal-dialog { color: #ffffff; }
+.dark-mode .modal-footer, .dark-mode .modal-header { background: transparent; }
+
+/* Stronger override for the specific latest-sales card header/body */
+.dark-mode .latest-sales-card,
+.dark-mode .latest-sales-card .card-body,
+.dark-mode .latest-sales-card .card-header {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.05) !important;
+}
+.dark-mode .latest-sales-card .card-header { border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
+.dark-mode .latest-sales-card .card-body { padding: 0 !important; }
+
+/* Ensure any .table-light inside the latest-sales-card is overridden */
+.dark-mode .latest-sales-card .table-light,
+.dark-mode .latest-sales-card thead.table-light,
+.dark-mode .latest-sales-card thead.table-light th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* Navbar brand uses brand green */
+.navbar-brand{ font-weight:700 }
+.btn-success{ background:var(--brand-green); border-color:var(--brand-green) }
+.badge.bg-success{ background:var(--brand-green) }
+
+/* Make the dark toggle visible on both modes */
+#darkToggle.btn-outline-dark { border-color: rgba(0,0,0,0.15); }
+#darkToggle.btn-outline-light { border-color: rgba(255,255,255,0.15); }
+
+.navbar-brand{ font-weight:700 }
+.btn-success{ background:var(--brand-green); border-color:var(--brand-green) }
+.badge.bg-success{ background:var(--brand-green) }
+
+/* Add spacing between list items so they aren't touching */
+.list-group-item + .list-group-item { margin-top: 0.5rem; }
+
+/* Small gap between stacked cards */
+.card + .card { margin-top: 1rem; }
+
+/* Responsive tweaks for small/mobile screens (e.g. iPhone XR) */
+@media (max-width: 480px) {
+  .container { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .card { margin-bottom: 0.75rem; }
+  .card .card-header { font-size: 1rem; padding: .5rem .75rem; }
+  .form-control { font-size: .95rem; }
+  .btn { font-size: .95rem; padding: .35rem .6rem; }
+  .p-3.d-flex { flex-wrap: wrap; gap: .5rem; }
+  .p-3.d-flex .form-control { min-width: 140px; }
+  .list-group-item { padding: .5rem; }
+  .table-sm td, .table-sm th { font-size: .85rem; padding: .25rem .4rem; }
+  .modal-dialog { max-width: 95%; margin: 0.5rem; }
+  .modal-content { border-radius: .5rem; }
+  .me-auto { margin-bottom: .25rem; }
+  .card-body .text-end { text-align: right; }
+  /* Make action buttons full width on very small screens */
+  .btn-sm { padding: .4rem .5rem; }
+}
+
+/* Minor helpers */
+.text-strong { font-weight:600; }
