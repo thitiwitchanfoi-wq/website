@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>บันทึกการขาย</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="/assets/css/custom.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg" id="mainNav">
+  <div class="container-fluid">
+    <a class="navbar-brand text-success" href="/?page=home">ระบบบันทึกการขาย</a>
+    <div class="d-flex">
+      <button id="darkToggle" class="btn btn-outline-dark me-2">Dark</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row">
+    <div class="col-lg-6">
+      <% if (detailSales && detailSales.length > 0) { %>
+      <div class="card mb-3">
+        <div class="card-header"><%= detailTitle %></div>
+        <div class="card-body">
+          <%
+            let sumSales = 0;
+            let sumProfit = 0;
+            detailSales.forEach(r => {
+              sumSales += parseFloat(r.amount || 0);
+              sumProfit += parseFloat(r.profit || 0);
+            });
+            const sumCost = sumSales - sumProfit;
+          %>
+          <div class="mb-2">
+            <strong>รวม <%= sumSales.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></strong>
+            <div class="small text-muted">กำไร <%= sumProfit.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %> &nbsp; เฉพาะทุน <%= sumCost.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr><th>#</th><th>วันที่</th><th>รายการ</th><th class="text-end">ยอด</th><th class="text-end">กำไร</th></tr>
+              </thead>
+              <tbody>
+                <% detailSales.forEach(ds => { %>
+                <tr>
+                  <td><%= ds.id %></td>
+                  <td><%= ds.sale_date %></td>
+                  <td><%= ds.item %></td>
+                  <td class="text-end"><%= parseFloat(ds.amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                  <td class="text-end"><%= parseFloat(ds.profit || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <a href="/?page=home" class="btn btn-sm btn-secondary mt-2">กลับ</a>
+        </div>
+      </div>
+      <% } %>
+      <div class="card mb-3">
+        <div class="card-header bg-success text-white"><%= editSale ? 'แก้ไขบันทึกการขาย' : 'เพิ่มบันทึกการขาย' %></div>
+        <div class="card-body">
+          <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+          <% if (editSale) { %>
+          <form method="post" action="/api/sales/update">
+            <input type="hidden" name="id" value="<%= editSale.id %>">
+            <div class="mb-2">
+              <label class="form-label">วันที่</label>
+              <input type="date" name="sale_date" class="form-control" value="<%= editSale.sale_date %>">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">สินค้า / รายการ</label>
+              <input type="text" name="item" class="form-control" value="<%= editSale.item %>">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ยอดกำไร (บาท)</label>
+              <input type="number" step="0.01" name="profit" class="form-control" value="<%= editSale.profit %>">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">จำนวนเงิน (บาท)</label>
+              <input type="number" step="0.01" name="amount" class="form-control" value="<%= editSale.amount %>">
+            </div>
+            <button class="btn btn-primary">บันทึกการแก้ไข</button>
+            <a href="/?page=home" class="btn btn-secondary ms-2">ยกเลิก</a>
+          </form>
+          <% } else { %>
+          <form method="post" action="/api/sales/add">
+            <div class="mb-2">
+              <label class="form-label">วันที่</label>
+              <input type="date" name="sale_date" class="form-control" value="<%= currentDate %>">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">สินค้า / รายการ</label>
+              <input type="text" name="item" class="form-control" placeholder="ชื่อสินค้า">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">จำนวนเงิน (บาท)</label>
+              <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ยอดกำไร (บาท)</label>
+              <input type="number" step="0.01" name="profit" class="form-control" placeholder="0.00">
+            </div>
+            <button class="btn btn-success">บันทึก</button>
+          </form>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card latest-sales-card">
+        <div class="card-header">รายการขายล่าสุด</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0 latest-sales">
+              <thead class="table-light">
+                <tr><th>#</th><th>วันที่</th><th>รายการ</th><th class="text-end">ยอด</th><th class="text-end">กำไร</th><th class="text-center">จัดการ</th></tr>
+              </thead>
+              <tbody>
+                <% sales.forEach(s => { %>
+                <tr>
+                  <td><%= s.id %></td>
+                  <td><%= s.sale_date %></td>
+                  <td><%= s.item %></td>
+                  <td class="text-end"><%= parseFloat(s.amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                  <td class="text-end text-muted"><%= parseFloat(s.profit || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1 edit-btn"
+                      data-id="<%= s.id %>"
+                      data-sale_date="<%= s.sale_date %>"
+                      data-item="<%= s.item %>"
+                      data-amount="<%= s.amount %>"
+                      data-profit="<%= s.profit || 0 %>"
+                    >แก้ไข</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-id="<%= s.id %>" data-item="<%= s.item %>">ลบ</button>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card mb-3">
+        <div class="card-header">สรุปยอดต่อวัน (ล่าสุด)</div>
+        <div class="card-body p-0">
+          <div class="p-3 d-flex gap-2 align-items-center">
+            <form method="get" action="/" class="d-flex gap-2 mb-0">
+              <input type="hidden" name="page" value="day">
+              <input type="date" name="date" class="form-control form-control-sm" value="<%= query.date || '' %>">
+              <button class="btn btn-sm btn-primary">ดู</button>
+            </form>
+            <a href="/?page=day&overview=1" class="btn btn-sm btn-outline-secondary">ดูภาพรวม</a>
+            <% if (query.overview === '1') { %>
+              <a href="/?page=day" class="btn btn-sm btn-outline-primary">ยกเลิกภาพรวม</a>
+            <% } %>
+          </div>
+          <ul class="list-group list-group-flush">
+            <% daily.forEach(d => { 
+              if (filterDate && d.sale_date !== filterDate) return;
+              const human = formatDate(d.sale_date);
+              const ts = parseFloat(d.total_sales || 0);
+              const tp = parseFloat(d.total_profit || 0);
+              const cost = ts - tp;
+            %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div class="me-auto">
+                <a href="/?page=day&date=<%= d.sale_date %>" class="text-decoration-none fw-semibold text-dark"><%= human %></a>
+                <div class="small text-muted"><%= d.sale_date %></div>
+              </div>
+              <div class="text-end">
+                <div>รวม <%= ts.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+                <div class="small text-muted">กำไร <%= tp.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+                <div class="small text-muted">เฉพาะทุน <%= cost.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+              </div>
+            </li>
+            <% if (filterDate && filterDate === d.sale_date && detailSales && detailSales.length > 0) { %>
+            <li class="list-group-item">
+              <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr><th>#</th><th>รายการ</th><th class="text-end">ยอด</th><th class="text-end">กำไร</th></tr>
+                  </thead>
+                  <tbody>
+                    <% detailSales.forEach(rs => { %>
+                    <tr>
+                      <td><%= rs.id %></td>
+                      <td><%= rs.item %></td>
+                      <td class="text-end"><%= parseFloat(rs.amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                      <td class="text-end"><%= parseFloat(rs.profit || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></td>
+                    </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <% } %>
+            <% }); %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">สรุปยอดต่อเดือน</div>
+        <div class="card-body p-0">
+          <div class="p-3">
+            <form method="get" action="/" class="d-flex gap-2 mb-2">
+              <input type="hidden" name="page" value="month">
+              <input type="month" name="month" class="form-control form-control-sm" value="<%= query.month || currentMonth %>">
+              <button class="btn btn-sm btn-primary">ดู</button>
+            </form>
+          </div>
+          <ul class="list-group list-group-flush">
+            <% monthly.forEach(m => { 
+              if (filterMonth && m.month !== filterMonth) return;
+              const humanMonth = formatMonth(m.month);
+              const mts = parseFloat(m.total_sales || 0);
+              const mtp = parseFloat(m.total_profit || 0);
+              const mcost = mts - mtp;
+            %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div class="me-auto">
+                <a href="/?page=month&month=<%= m.month %>" class="text-decoration-none fw-semibold text-dark"><%= humanMonth %></a>
+                <div class="small text-muted"><%= m.month %></div>
+              </div>
+              <div class="text-end">
+                <div>รวม <%= mts.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+                <div class="small text-muted">กำไร <%= mtp.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+                <div class="small text-muted">เฉพาะทุน <%= mcost.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") %></div>
+              </div>
+            </li>
+            <% }); %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/app.js"></script>
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="/api/sales/update">
+        <input type="hidden" name="id" value="">
+        <div class="modal-header">
+          <h5 class="modal-title">แก้ไขรายการขาย</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label">วันที่</label>
+            <input type="date" name="sale_date" class="form-control" value="">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">สินค้า / รายการ</label>
+            <input type="text" name="item" class="form-control" value="">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">ยอดกำไร (บาท)</label>
+            <input type="number" step="0.01" name="profit" class="form-control" value="">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">จำนวนเงิน (บาท)</label>
+            <input type="number" step="0.01" name="amount" class="form-control" value="">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="/api/sales/delete">
+        <input type="hidden" name="id" value="" id="delete-id-input">
+        <div class="modal-header">
+          <h5 class="modal-title">ยืนยันการลบ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="delete-modal-body">คุณแน่ใจที่จะลบรายการนี้หรือไม่?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-danger">ลบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
